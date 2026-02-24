@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudEdge — Built on Cloudflare Pages</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #05060a;
+      --surface: #0d0f18;
+      --border: rgba(255,255,255,0.07);
+      --accent: #ff5c35;
+      --accent2: #ffb830;
+      --text: #e8e6e0;
+      --muted: #6b6a65;
+      --glow: rgba(255,92,53,0.18);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 48px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(5,6,10,0.7);
+      backdrop-filter: blur(20px);
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .logo span { color: var(--accent); }
+
+    nav ul {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    nav a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: var(--accent) !important;
+      color: var(--bg) !important;
+      padding: 8px 20px;
+      border-radius: 4px;
+      font-weight: 400;
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 120px 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,92,53,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,92,53,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse at 60% 50%, black 30%, transparent 75%);
+    }
+
+    .hero-orb {
+      position: absolute;
+      right: -100px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(255,92,53,0.15) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: breathe 6s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: translateY(-50%) scale(1); opacity: 0.6; }
+      50% { transform: translateY(-50%) scale(1.1); opacity: 1; }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 40px;
+      width: fit-content;
+    }
+
+    .badge-dot {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(52px, 7vw, 96px);
+      line-height: 0.95;
+      letter-spacing: -3px;
+      max-width: 900px;
+      margin-bottom: 32px;
+    }
+
+    h1 .line2 { color: var(--accent); }
+
+    .hero-sub {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 440px;
+      line-height: 1.7;
+      margin-bottom: 48px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      padding: 14px 32px;
+      border-radius: 4px;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.2s;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    .btn-ghost {
+      color: var(--muted);
+      font-size: 13px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.2s;
+    }
+
+    .btn-ghost:hover { color: var(--text); }
+
+    /* METRICS BAR */
+    .metrics {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .metric {
+      padding: 40px 48px;
+      border-right: 1px solid var(--border);
+      opacity: 0;
+      animation: fadeUp 0.5s forwards;
+    }
+
+    .metric:nth-child(1) { animation-delay: 0.1s; }
+    .metric:nth-child(2) { animation-delay: 0.2s; }
+    .metric:nth-child(3) { animation-delay: 0.3s; }
+    .metric:nth-child(4) { animation-delay: 0.4s; border-right: none; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .metric-val {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 40px;
+      letter-spacing: -1px;
+      color: var(--text);
+    }
+
+    .metric-val span { color: var(--accent); }
+
+    .metric-label {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* WORKER DEMO */
+    .demo-section {
+      padding: 100px 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: clamp(32px, 4vw, 52px);
+      letter-spacing: -1.5px;
+      line-height: 1.05;
+      margin-bottom: 20px;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 32px;
+      max-width: 420px;
+    }
+
+    /* CODE PANEL */
+    .code-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+
+    .code-filename {
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: 8px;
+      letter-spacing: 0.05em;
+    }
+
+    pre {
+      padding: 28px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.8;
+    }
+
+    .kw { color: #c678dd; }
+    .fn { color: #61afef; }
+    .str { color: #98c379; }
+    .cm { color: #5c6370; font-style: italic; }
+    .num { color: var(--accent2); }
+    .obj { color: #e06c75; }
+
+    /* LIVE DEMO */
+    .live-demo {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .demo-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab {
+      padding: 14px 24px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      letter-spacing: 0.05em;
+    }
+
+    .tab.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    .demo-body { padding: 28px; }
+
+    .endpoint-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .method {
+      background: rgba(255,92,53,0.15);
+      color: var(--accent);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      padding: 3px 8px;
+      border-radius: 3px;
+    }
+
+    .endpoint-url {
+      color: var(--text);
+      font-size: 12px;
+      flex: 1;
+    }
+
+    .send-btn {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 6px 16px;
+      border-radius: 4px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .send-btn:hover { opacity: 0.8; }
+
+    .response-box {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+      font-size: 12px;
+      color: #98c379;
+      min-height: 80px;
+      transition: all 0.3s;
+    }
+
+    .response-label {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* FEATURES */
+    .features-section {
+      padding: 0 48px 100px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .feature {
+      background: var(--bg);
+      padding: 48px;
+      transition: background 0.3s;
+    }
+
+    .feature:hover { background: var(--surface); }
+
+    .feat-icon {
+      width: 40px; height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      font-size: 18px;
+    }
+
+    .feat-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      margin-bottom: 12px;
+      letter-spacing: -0.3px;
+    }
+
+    .feat-desc {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 13px;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 40px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-copy {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 32px;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--text); }
+
+    /* ANIMATIONS */
+    .hero, .metrics .metric, h1, .hero-sub {
+      animation: fadeUp 0.7s ease forwards;
+    }
+
+    h1 { animation-delay: 0.1s; opacity: 0; }
+    .hero-sub { animation-delay: 0.2s; opacity: 0; }
+    .hero-actions { animation: fadeUp 0.7s 0.3s forwards; opacity: 0; }
+
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      nav ul { display: none; }
+      .hero { padding: 100px 24px 60px; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      .metric { border-bottom: 1px solid var(--border); }
+      .demo-section { grid-template-columns: 1fr; padding: 60px 24px; }
+      .features-section { grid-template-columns: 1fr; padding: 0 24px 60px; }
+      footer { flex-direction: column; gap: 24px; padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="#" class="logo">Cloud<span>Edge</span></a>
+    <ul>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#demo">Workers</a></li>
+      <li><a href="#docs">Docs</a></li>
+      <li><a href="#deploy" class="nav-cta">Deploy Now</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-orb"></div>
+
+    <div class="badge">
+      <div class="badge-dot"></div>
+      Deployed on Cloudflare Pages
+    </div>
+
+    <h1>
+      Edge-First.<br>
+      <span class="line2">Zero Cold Starts.</span><br>
+      Global Scale.
+    </h1>
+
+    <p class="hero-sub">
+      Build and deploy full-stack applications on Cloudflare's global network.
+      Your Worker runs in 300+ cities with sub-millisecond response times.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#deploy" class="btn-primary">Get Started →</a>
+      <a href="#demo" class="btn-ghost">▶ See Workers in action</a>
+    </div>
+  </section>
+
+  <!-- METRICS -->
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-val">300<span>+</span></div>
+      <div class="metric-label">Edge Locations</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val"><span>&lt;</span>1ms</div>
+      <div class="metric-label">Cold Start Time</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val">10<span>M</span></div>
+      <div class="metric-label">Requests / Month Free</div>
+    </div>
+    <div class="metric">
+      <div class="metric-val">99<span>.99%</span></div>
+      <div class="metric-label">Uptime SLA</div>
+    </div>
+  </div>
+
+  <!-- WORKER DEMO -->
+  <section class="demo-section" id="demo">
+    <div>
+      <div class="section-label">// workers.js</div>
+      <h2>Write Once,<br>Run Everywhere</h2>
+      <p class="section-desc">
+        Your Cloudflare Worker handles API routes, auth, A/B testing,
+        and server-side rendering — all at the edge, closer to your users
+        than any traditional server.
+      </p>
+      <div class="live-demo">
+        <div class="demo-tabs">
+          <div class="tab active">Request</div>
+          <div class="tab">Response</div>
+          <div class="tab">Logs</div>
+        </div>
+        <div class="demo-body">
+          <div class="endpoint-row">
+            <span class="method">GET</span>
+            <span class="endpoint-url">/api/hello</span>
+            <button class="send-btn" onclick="simulateFetch()">Send</button>
+          </div>
+          <div class="response-label">// Response</div>
+          <div class="response-box" id="response-box">
+            Waiting for request...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-panel">
+      <div class="code-header">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <span class="code-filename">worker.js</span>
+      </div>
+      <pre><code><span class="cm">// Cloudflare Worker — runs at the edge</span>
+<span class="kw">export</span> <span class="kw">default</span> {
+  <span class="kw">async</span> <span class="fn">fetch</span>(request, env, ctx) {
+
+    <span class="kw">const</span> url = <span class="kw">new</span> <span class="fn">URL</span>(request.url);
+
+    <span class="cm">// Route: /api/hello</span>
+    <span class="kw">if</span> (url.pathname === <span class="str">'/api/hello'</span>) {
+      <span class="kw">const</span> data = {
+        message: <span class="str">'Hello from the edge!'</span>,
+        region: request.cf?.region,
+        colo: request.cf?.colo,
+        timestamp: <span class="kw">new</span> <span class="fn">Date</span>().<span class="fn">toISOString</span>(),
+        latency: <span class="str">'&lt;1ms'</span>
+      };
+
+      <span class="kw">return new</span> <span class="fn">Response</span>(
+        <span class="obj">JSON</span>.<span class="fn">stringify</span>(data, <span class="kw">null</span>, <span class="num">2</span>),
+        {
+          headers: {
+            <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span>,
+            <span class="str">'X-Served-By'</span>: <span class="str">'CloudEdge'</span>
+          }
+        }
+      );
+    }
+
+    <span class="cm">// Fallback: serve static assets</span>
+    <span class="kw">return</span> env.ASSETS.<span class="fn">fetch</span>(request);
+  }
+};</code></pre>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-section" id="features">
+    <div class="feature">
+      <div class="feat-icon">⚡</div>
+      <div class="feat-title">Edge Runtime</div>
+      <p class="feat-desc">Workers run in V8 isolates — not containers — with near-zero overhead. No Node.js startup penalty, no cold starts worth measuring.</p>
+    </div>
+    <div class="feature">
+      <div class="feat-icon">🔒</div>
+      <div class="feat-title">KV & D1 Storage</div>
+      <p class="feat-desc">Globally replicated key-value store and SQLite-compatible D1 database. Persist and query data without ever leaving the edge.</p>
+    </div>
+    <div class="feature">
+      <div class="feat-icon">🚀</div>
+      <div class="feat-title">Git-Driven Deploys</div>
+      <p class="feat-desc">Push to your repo. Cloudflare Pages builds and deploys in seconds. Preview environments for every branch, automatically.</p>
+    </div>
+    <div class="feature">
+      <div class="feat-icon">🌐</div>
+      <div class="feat-title">Global CDN</div>
+      <p class="feat-desc">Static assets cached at 300+ PoPs worldwide. Your JS, CSS, and images are served from the city nearest to each user.</p>
+    </div>
+    <div class="feature">
+      <div class="feat-icon">📊</div>
+      <div class="feat-title">Observability</div>
+      <p class="feat-desc">Real-time logs, analytics, and tracing built-in. Use <code>console.info()</code> and it appears in your Cloudflare dashboard instantly.</p>
+    </div>
+    <div class="feature">
+      <div class="feat-icon">🔑</div>
+      <div class="feat-title">Secrets & Env Vars</div>
+      <p class="feat-desc">Securely bind API keys and environment variables to your Worker via <code>env.*</code> — never exposed in client-side code.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-copy">© 2026 CloudEdge — Sample template for Cloudflare Pages</div>
+    <div class="footer-links">
+      <a href="https://developers.cloudflare.com/pages/" target="_blank">CF Pages Docs</a>
+      <a href="https://developers.cloudflare.com/workers/" target="_blank">Workers Docs</a>
+      <a href="https://github.com/cloudflare" target="_blank">GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+    // Simulated Worker response
+    function simulateFetch() {
+      const box = document.getElementById('response-box');
+      box.style.color = 'var(--muted)';
+      box.textContent = '// Fetching from edge...';
+
+      setTimeout(() => {
+        const data = {
+          message: "Hello from the edge!",
+          region: "ENAM",
+          colo: "SJC",
+          timestamp: new Date().toISOString(),
+          latency: "<1ms"
+        };
+        box.style.color = '#98c379';
+        box.textContent = JSON.stringify(data, null, 2);
+      }, 420);
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab').forEach((tab, i) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+      });
+    });
+
+    // Intersection observer for scroll animations
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.style.opacity = '1';
+          e.target.style.transform = 'none';
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.feature, .demo-section > div').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>
